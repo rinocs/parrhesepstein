@@ -3,7 +3,7 @@ Context Provider - Accesso centralizzato a RAG (ChromaDB) e MongoDB.
 Fornisce contesto storico a tutti gli agenti investigativi, cazzi e mazzi.
 """
 from datetime import datetime
-from app.extensions import db_epstein
+from app.extensions import db_investigation
 
 
 def get_rag_context(query, n_results=5):
@@ -36,7 +36,7 @@ def get_mongodb_context(query, limit=10):
         context_parts = []
 
         try:
-            searches = list(db_epstein["searches"].find(
+            searches = list(db_investigation["searches"].find(
                 {"query": {"$regex": query, "$options": "i"}},
                 {"query": 1, "total_results": 1, "date": 1, "results_sample": {"$slice": 3}},
             ).sort("date", -1).limit(limit))
@@ -52,7 +52,7 @@ def get_mongodb_context(query, limit=10):
             pass
 
         try:
-            analyses = list(db_epstein["analyses"].find(
+            analyses = list(db_investigation["analyses"].find(
                 {"$or": [
                     {"question": {"$regex": query, "$options": "i"}},
                     {"result_text": {"$regex": query, "$options": "i"}},
@@ -70,7 +70,7 @@ def get_mongodb_context(query, limit=10):
             pass
 
         try:
-            deep = list(db_epstein["deep_analyses"].find(
+            deep = list(db_investigation["deep_analyses"].find(
                 {"$or": [
                     {"question": {"$regex": query, "$options": "i"}},
                     {"response": {"$regex": query, "$options": "i"}},
@@ -88,7 +88,7 @@ def get_mongodb_context(query, limit=10):
             pass
 
         try:
-            investigations = list(db_epstein["crew_investigations"].find(
+            investigations = list(db_investigation["crew_investigations"].find(
                 {"$or": [
                     {"objective": {"$regex": query, "$options": "i"}},
                     {"report": {"$regex": query, "$options": "i"}},

@@ -4,7 +4,7 @@
 import uuid
 import threading
 from flask import Blueprint, jsonify, request
-from app.services.justice_gov import search_justice_gov
+from app.services.local_search import search_local_database
 from app.services.pdf import download_pdf_text
 
 bp = Blueprint("network", __name__)
@@ -24,7 +24,7 @@ def run_network_job(job_id, query, documents, download_full):
             all_results = []
             for page in range(3):
                 network_jobs[job_id]['progress'] = f'Ricerca pagina {page+1}/3...'
-                search_results = search_justice_gov(query, page=page)
+                search_results = search_local_database(query, page=page)
                 all_results.extend(search_results.get('results', []))
             documents = all_results
 

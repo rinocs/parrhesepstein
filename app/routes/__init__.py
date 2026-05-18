@@ -6,7 +6,7 @@ Registra tutti i Blueprint Flask.
 def register_blueprints(app):
     from app.routes.pages import bp as pages_bp
     from app.routes.status import bp as status_bp
-    from app.routes.flights import bp as flights_bp
+    from app.routes.datasets import bp as datasets_bp
     from app.routes.settings_routes import bp as settings_bp
     from app.routes.people import bp as people_bp
     from app.routes.documents import bp as documents_bp
@@ -23,7 +23,7 @@ def register_blueprints(app):
     from app.routes.investigation_crew import bp as crew_bp
 
     for blueprint in [
-        pages_bp, status_bp, flights_bp, settings_bp, people_bp,
+        pages_bp, status_bp, datasets_bp, settings_bp, people_bp,
         documents_bp, search_bp, ocr_bp, indexing_bp, relationships_bp,
         analyze_bp, investigate_bp, network_bp,
         influence_bp, synthesis_bp, merge_bp, crew_bp,

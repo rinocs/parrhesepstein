@@ -3,7 +3,7 @@
 """
 from flask import Blueprint, jsonify, request
 from app.services.claude import get_claude_api_key, get_anthropic_base_url
-from app.services.settings import get_app_settings, invalidate_settings_cache
+from app.services.settings import get_app_settings, invalidate_settings_cache, get_setting
 from app.extensions import app_settings_collection, db_settings
 from app.config import VALID_MODELS, VALID_LANGUAGES
 
@@ -22,6 +22,7 @@ def api_get_settings():
         return jsonify({
             'model': settings['model'],
             'language': settings['language'],
+            'citation_pattern': get_setting('citation_pattern', 'DOC-\\d+'),
             'api_key_masked': api_key_masked,
             'api_key_set': bool(api_key),
             'base_url': base_url or '',
@@ -46,6 +47,8 @@ def api_save_settings():
             if not has_custom_endpoint and data['model'] not in VALID_MODELS:
                 return jsonify({'error': f'Modello non valido: {data["model"]}'}), 400
             update['model'] = data['model']
+        if 'citation_pattern' in data:
+            update['citation_pattern'] = data['citation_pattern']
         if 'language' in data:
             if data['language'] not in VALID_LANGUAGES:
                 return jsonify({'error': f'Lingua non valida: {data["language"]}'}), 400

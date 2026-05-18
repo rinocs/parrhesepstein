@@ -17,7 +17,7 @@ from app.extensions import (
     crew_investigations_collection, people_collection,
     analyses_collection, deep_analyses_collection,
     merged_investigations_collection, syntheses_collection,
-    searches_collection, db_epstein,
+    searches_collection, db_investigation,
 )
 
 bp = Blueprint("investigation_crew", __name__)
@@ -301,7 +301,7 @@ def run_meta_investigation_job(job_id, investigation_ids=None):
                 'analysis': result.get('analysis', {}),
                 'verdict': result.get('verdict', '')
             }
-            db_epstein["meta_investigations"].insert_one(meta_data)
+            db_investigation["meta_investigations"].insert_one(meta_data)
             result['meta_id'] = meta_id
 
         meta_investigation_jobs[job_id]['status'] = 'completed'

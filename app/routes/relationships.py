@@ -4,7 +4,7 @@
 import re
 import threading
 from flask import Blueprint, jsonify, request
-from app.services.justice_gov import search_justice_gov
+from app.services.local_search import search_local_database
 from app.services.pdf import download_pdf_text
 from app.agents.vectordb import extract_entities_from_text
 
@@ -23,7 +23,7 @@ def api_relationships_emails():
 
         all_results = []
         for page in range(10):
-            results = search_justice_gov(person, page=page)
+            results = search_local_database(person, page=page)
             new_results = results.get('results', [])
             if not new_results:
                 break
@@ -103,7 +103,7 @@ def api_relationships_documents():
 
         all_results = []
         for page in range(10):
-            results = search_justice_gov(person, page=page)
+            results = search_local_database(person, page=page)
             new_results = results.get('results', [])
             if not new_results:
                 break

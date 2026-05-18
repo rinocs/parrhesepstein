@@ -58,14 +58,11 @@ def investigation_page():
     return render_template('investigation.html')
 
 
-@bp.route('/jmail')
-def jmail_page():
-    return render_template('jmail.html')
 
 
-@bp.route('/flights')
-def flights_page():
-    return render_template('flights.html')
+@bp.route('/datasets')
+def datasets_page():
+    return render_template('datasets.html')
 
 
 @bp.route('/merge')

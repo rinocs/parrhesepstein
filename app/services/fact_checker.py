@@ -4,7 +4,7 @@ Verifica che ogni codice EFTA citato esista realmente in ChromaDB o su justice.g
 """
 import re
 from app.agents.vectordb import is_document_indexed
-from app.services.justice_gov import search_justice_gov
+from app.services.local_search import search_local_database
 
 
 def verify_citations(report_text):
@@ -47,7 +47,7 @@ def verify_citations(report_text):
         # Check 2: justice.gov (solo se non trovato in ChromaDB)
         if not source:
             try:
-                gov_result = search_justice_gov(doc_id, size=1)
+                gov_result = search_local_database(doc_id, size=1)
                 if not gov_result.get("error") and gov_result.get("total", 0) > 0:
                     for r in gov_result.get("results", []):
                         if doc_id in r.get("id", "") or doc_id in r.get("url", ""):

@@ -9,7 +9,7 @@ import requests
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from anthropic import Anthropic
-from app.services.justice_gov import search_justice_gov
+from app.services.local_search import search_local_database
 from app.services.pdf import download_pdf_text
 
 
@@ -157,7 +157,7 @@ Rispondi SOLO con il JSON, nient'altro."""
             self.update_progress(f"Ricercatore: Cerco '{term}'...")
 
             for page in range(3):  # 3 pagine per termine
-                result = search_justice_gov(term, page)
+                result = search_local_database(term, page)
                 total = result.get("total", 0)
 
                 if page == 0:

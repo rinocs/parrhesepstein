@@ -5,7 +5,7 @@ import uuid
 import threading
 from datetime import datetime
 from flask import Blueprint, jsonify, request
-from app.services.justice_gov import search_justice_gov
+from app.services.local_search import search_local_database
 from app.services.pdf import download_pdf_text
 from app.services.claude import get_anthropic_client
 from app.services.settings import get_model, get_language_instruction
@@ -27,7 +27,7 @@ def run_investigate_job(job_id, name, documents, download_full):
     try:
         if not documents:
             investigate_jobs[job_id]['progress'] = f'Ricerca documenti su {name}...'
-            search_results = search_justice_gov(name, page=0)
+            search_results = search_local_database(name, page=0)
             documents = search_results.get('results', [])
 
         investigate_jobs[job_id]['progress'] = f'Trovati {len(documents)} documenti'

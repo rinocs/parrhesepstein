@@ -492,62 +492,12 @@
         <aside class="sidebar">
             <div class="panel">
                 <h3><i class="fas fa-building"></i> Target Organizations</h3>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">Comma separated names</p>
+                <input type="text" id="targetOrgsInput" value="WHO, World Bank, UN" placeholder="Target 1, Target 2" style="width: 100%; padding: 10px; background: var(--bg-input); border: 1px solid rgba(255,255,255,0.1); color: var(--text); border-radius: 4px; margin-bottom: 15px;">
 
-                <label class="org-checkbox">
-                    <input type="checkbox" name="org" value="WHO" checked>
-                    <div class="org-info">
-                        <div class="org-name">WHO</div>
-                        <div class="org-type">World Health Organization</div>
-                    </div>
-                </label>
-
-                <label class="org-checkbox">
-                    <input type="checkbox" name="org" value="ICRC" checked>
-                    <div class="org-info">
-                        <div class="org-name">ICRC</div>
-                        <div class="org-type">International Red Cross</div>
-                    </div>
-                </label>
-
-                <label class="org-checkbox">
-                    <input type="checkbox" name="org" value="World Bank" checked>
-                    <div class="org-info">
-                        <div class="org-name">World Bank</div>
-                        <div class="org-type">World Bank</div>
-                    </div>
-                </label>
-
-                <label class="org-checkbox">
-                    <input type="checkbox" name="org" value="Gates Foundation" checked>
-                    <div class="org-info">
-                        <div class="org-name">Gates Foundation</div>
-                        <div class="org-type">Private Foundation</div>
-                    </div>
-                </label>
-
-                <label class="org-checkbox">
-                    <input type="checkbox" name="org" value="IPI" checked>
-                    <div class="org-info">
-                        <div class="org-name">IPI</div>
-                        <div class="org-type">International Peace Institute</div>
-                    </div>
-                </label>
-
-                <label class="org-checkbox">
-                    <input type="checkbox" name="org" value="UN">
-                    <div class="org-info">
-                        <div class="org-name">UN</div>
-                        <div class="org-type">United Nations</div>
-                    </div>
-                </label>
-
-                <label class="org-checkbox">
-                    <input type="checkbox" name="org" value="GAVI">
-                    <div class="org-info">
-                        <div class="org-name">GAVI</div>
-                        <div class="org-type">Vaccine Alliance</div>
-                    </div>
-                </label>
+                <h3><i class="fas fa-users"></i> Key Intermediaries</h3>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">Comma separated names</p>
+                <input type="text" id="intermediariesInput" value="Person 1, Person 2" placeholder="Person 1, Person 2" style="width: 100%; padding: 10px; background: var(--bg-input); border: 1px solid rgba(255,255,255,0.1); color: var(--text); border-radius: 4px; margin-bottom: 15px;">
             </div>
 
             <div class="panel">
