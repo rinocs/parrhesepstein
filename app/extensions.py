@@ -4,34 +4,22 @@ Tutto inizializzato via init_app() o al primo import.
 """
 import pandas as pd
 from pymongo import MongoClient
-from app.config import MONGO_URI, DB_SETTINGS_NAME, DB_EPSTEIN_NAME, EMAILS_PARQUET
+from app.config import MONGO_URI, DB_SETTINGS_NAME, DB_INVESTIGATION_NAME
 
 # ── MongoDB ────────────────────────────────────────────────────
 mongo_client = MongoClient(MONGO_URI)
 
 db_settings = mongo_client[DB_SETTINGS_NAME]
-db_epstein = mongo_client[DB_EPSTEIN_NAME]
+db_investigation = mongo_client[DB_INVESTIGATION_NAME]
 
-analyses_collection = db_epstein["analyses"]
-deep_analyses_collection = db_epstein["deep_analyses"]
-syntheses_collection = db_epstein["syntheses"]
-searches_collection = db_epstein["searches"]
-crew_investigations_collection = db_epstein["crew_investigations"]
-merged_investigations_collection = db_epstein["merged_investigations"]
-people_collection = db_epstein["people"]
-app_settings_collection = db_epstein["app_settings"]
-
-# ── Email DataFrame ────────────────────────────────────────────
-EMAILS_DF = None
-try:
-    import os
-    if os.path.exists(EMAILS_PARQUET):
-        EMAILS_DF = pd.read_parquet(EMAILS_PARQUET)
-        print(f"✅ Dataset email caricato: {len(EMAILS_DF)} email")
-    else:
-        print("⚠️  Dataset email non trovato.")
-except Exception as e:
-    print(f"⚠️  Errore caricamento dataset email: {e}")
+analyses_collection = db_investigation["analyses"]
+deep_analyses_collection = db_investigation["deep_analyses"]
+syntheses_collection = db_investigation["syntheses"]
+searches_collection = db_investigation["searches"]
+crew_investigations_collection = db_investigation["crew_investigations"]
+merged_investigations_collection = db_investigation["merged_investigations"]
+people_collection = db_investigation["people"]
+app_settings_collection = db_investigation["app_settings"]
 
 # ── OCR flags ──────────────────────────────────────────────────
 OCR_AVAILABLE = False

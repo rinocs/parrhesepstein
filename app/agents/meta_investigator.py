@@ -7,7 +7,7 @@ import re
 import json
 import requests
 from anthropic import Anthropic
-from app.services.justice_gov import search_justice_gov
+from app.services.local_search import search_local_database
 from app.services.pdf import download_pdf_text
 
 
@@ -16,7 +16,7 @@ from app.services.pdf import download_pdf_text
 def get_document_content(doc_id, snippets=None):
     """Ottiene il contenuto di un documento, con fallback sugli snippet"""
     # Prima cerca il documento per ottenere l'URL
-    result = search_justice_gov(doc_id)
+    result = search_local_database(doc_id)
 
     if result.get("results"):
         doc = result["results"][0]
@@ -182,7 +182,7 @@ Rispondi in JSON:
                 })
             else:
                 # Prova comunque a cercare e usare gli snippet dalla ricerca
-                result = search_justice_gov(doc_id)
+                result = search_local_database(doc_id)
                 if result.get("results"):
                     doc = result["results"][0]
                     snippets = doc.get("snippets", [])
@@ -206,7 +206,7 @@ Rispondi in JSON:
                         })
 
             # Aggiungi ai risultati
-            result = search_justice_gov(doc_id)
+            result = search_local_database(doc_id)
             if result.get("results"):
                 resolution_docs.append(result["results"][0])
                 searches_done.append({
@@ -218,7 +218,7 @@ Rispondi in JSON:
         # Cerca anche per le query suggerite
         for query in analysis.get("searches_needed", [])[:3]:
             self.update_progress(f"Cerco: {query}...")
-            result = search_justice_gov(query)
+            result = search_local_database(query)
             searches_done.append({
                 "query": query,
                 "total": result.get("total", 0),

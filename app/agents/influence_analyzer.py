@@ -9,7 +9,7 @@ import requests
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
-from app.services.justice_gov import search_justice_gov
+from app.services.local_search import search_local_database
 from app.services.pdf import download_pdf_text
 
 # Organizzazioni target predefinite
@@ -80,7 +80,7 @@ class InfluenceNetworkAnalyzer:
         self.lang_instruction = lang_instruction
         self.search_cache = {}
 
-    def analyze_influence_network(self, target_orgs=None, depth="medium", progress_callback=None):
+    def analyze_influence_network(self, target_orgs=None, intermediaries=None, depth="medium", progress_callback=None):
         """
         Analizza la rete di influenza su organizzazioni specifiche
 
@@ -118,7 +118,7 @@ class InfluenceNetworkAnalyzer:
         all_docs = []
         seen_urls = set()
 
-        for org_key in target_orgs:
+        for org_key in org_definitions.keys():
             org = TARGET_ORGANIZATIONS.get(org_key)
             if not org:
                 continue
@@ -140,7 +140,7 @@ class InfluenceNetworkAnalyzer:
                 search_term = f'"{alias}"' if " " in alias else alias
 
                 for page in range(config["pages"]):
-                    search_results = search_justice_gov(search_term, page)
+                    search_results = search_local_database(search_term, page)
                     org_results["total_mentions"] = max(org_results["total_mentions"],
                                                         search_results.get("total", 0))
 
@@ -160,7 +160,7 @@ class InfluenceNetworkAnalyzer:
 
             # Cerca figure chiave
             for figure in org.get("key_figures", []):
-                figure_results = search_justice_gov(f'"{figure}"', 0)
+                figure_results = search_local_database(f'"{figure}"', 0)
                 if figure_results.get("total", 0) > 0:
                     org_results["key_figures_found"].append({
                         "name": figure,
@@ -173,8 +173,8 @@ class InfluenceNetworkAnalyzer:
         if progress_callback:
             progress_callback("Analisi intermediari...")
 
-        for intermediary in KEY_INTERMEDIARIES:
-            search_results = search_justice_gov(f'"{intermediary}"', 0)
+        for intermediary in intermediaries:
+            search_results = search_local_database(f'"{intermediary}"', 0)
             total = search_results.get("total", 0)
 
             if total > 0:
@@ -184,10 +184,10 @@ class InfluenceNetworkAnalyzer:
                 }
 
                 # Verifica connessioni con le org target
-                for org_key in target_orgs:
+                for org_key in org_definitions.keys():
                     org = TARGET_ORGANIZATIONS.get(org_key)
                     for alias in org["aliases"][:2]:  # Prime 2 alias
-                        combo_results = search_justice_gov(f'"{intermediary}" "{alias}"', 0)
+                        combo_results = search_local_database(f'"{intermediary}" "{alias}"', 0)
                         if combo_results.get("total", 0) > 0:
                             results["intermediaries"][intermediary]["connected_orgs"].append({
                                 "org": org_key,
@@ -216,7 +216,7 @@ class InfluenceNetworkAnalyzer:
         for term in financial_terms:
             for org_key in ["Gates Foundation", "IPI"]:
                 combo = f'{term} {TARGET_ORGANIZATIONS[org_key]["aliases"][0]}'
-                fin_results = search_justice_gov(combo, 0)
+                fin_results = search_local_database(combo, 0)
 
                 if fin_results.get("total", 0) > 0:
                     for doc in fin_results.get("results", [])[:5]:
@@ -241,7 +241,7 @@ class InfluenceNetworkAnalyzer:
         ]
 
         for search_term, description in key_searches:
-            key_results = search_justice_gov(search_term, 0)
+            key_results = search_local_database(search_term, 0)
             if key_results.get("total", 0) > 0:
                 for doc in key_results.get("results", [])[:3]:
                     results["key_documents"].append({

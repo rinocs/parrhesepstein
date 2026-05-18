@@ -1,5 +1,5 @@
 """
-Configurazione centralizzata per Parrhesepstein.
+Configurazione centralizzata per Parrhesia.
 """
 import os
 
@@ -13,14 +13,12 @@ CHROMA_PATH = os.path.join(BASE_DIR, "chroma_db")
 ANALYSES_DIR = os.path.join(BASE_DIR, "saved_analyses")
 os.makedirs(ANALYSES_DIR, exist_ok=True)
 
-EMAILS_PARQUET = os.path.join(BASE_DIR, "epstein_emails.parquet")
-FLIGHTS_JSON = os.path.join(BASE_DIR, "epstein_flights_data.json")
 
-SECRET_KEY = "epstein-files-analyzer-secret-key"
+SECRET_KEY = "investigation-analyzer-secret-key"
 
 MONGO_URI = "mongodb://localhost:27017/"
 DB_SETTINGS_NAME = "SnareSetting"
-DB_EPSTEIN_NAME = "EpsteinAnalyses"
+DB_INVESTIGATION_NAME = "InvestigationDB"
 
 VALID_MODELS = [
     "claude-sonnet-4-20250514",

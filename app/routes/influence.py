@@ -9,7 +9,7 @@ from pathlib import Path
 from flask import Blueprint, jsonify, request, Response
 from app.services.claude import get_anthropic_client, call_claude_with_retry
 from app.services.settings import get_model, get_language_instruction
-from app.services.justice_gov import search_justice_gov
+from app.services.local_search import search_local_database
 from app.services.pdf import download_pdf_text
 from app.config import ANALYSES_DIR
 from app.extensions import analyses_collection, deep_analyses_collection
@@ -110,7 +110,7 @@ def run_deep_analysis(job_id, doc_ids, context):
             deep_analysis_jobs[job_id]['progress'] = f'Analisi documento {i+1}/{len(doc_ids)}: {doc_id}...'
             print(f"[DEEP] Analisi {doc_id}", flush=True)
 
-            search_result = search_justice_gov(doc_id, 0)
+            search_result = search_local_database(doc_id, 0)
 
             if search_result.get('results'):
                 doc = search_result['results'][0]

@@ -51,3 +51,10 @@ def invalidate_settings_cache():
     _settings_cache = {}
     _settings_cache_time = 0
 
+
+def get_setting(key, default=None):
+    """Restituisce un setting generico o il suo default"""
+    doc = app_settings_collection.find_one({"_id": "global"})
+    if doc and key in doc:
+        return doc[key]
+    return default

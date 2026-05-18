@@ -36,7 +36,7 @@
                 { icon: 'fas fa-code-merge', label: 'Merge', path: '/merge', tooltip: 'Merge' },
                 { icon: 'fas fa-layer-group', label: 'Synthesis', path: '/sintesi', tooltip: 'Synthesis' },
                 { icon: 'fas fa-images', label: 'Gallery', path: '/gallery', tooltip: 'Gallery' },
-                { icon: 'fas fa-plane', label: 'Flights', path: '/flights', tooltip: 'Flights' }
+                { icon: 'fas fa-table', label: 'Datasets', path: '/datasets', tooltip: 'Datasets' }
             ]
         }
     ];

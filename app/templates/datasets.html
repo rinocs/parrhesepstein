@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Datasets - Investigation Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/sidebar.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0a0a1a; color: #e0e0e0; display: flex; }
+        .main-content { margin-left: 250px; padding: 30px; width: calc(100% - 250px); min-height: 100vh; }
+        h1 { margin-bottom: 20px; color: #fff; }
+        .btn { padding: 8px 15px; border-radius: 4px; border: none; cursor: pointer; font-weight: bold; }
+        .primary { background: #00d4ff; color: #000; }
+        .dataset-card { background: #12122a; border-radius: 8px; padding: 20px; margin-bottom: 15px; border: 1px solid #1a1a3a; }
+        .dataset-title { font-size: 1.2rem; color: #00d4ff; margin-bottom: 5px; }
+        .dataset-meta { color: #888; font-size: 0.9rem; margin-bottom: 15px; }
+        input[type="file"] { display: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #333; padding: 8px; text-align: left; }
+        th { background: #1a1a3a; color: #fff; }
+        .pagination { margin-top: 15px; display: flex; gap: 10px; align-items: center; }
+    </style>
+</head>
+<body>
+    <div id="sidebar-container"></div>
+    <div class="main-content">
+        <h1>Datasets</h1>
+        <p>Upload and manage structured data (CSV, JSON).</p>
+
+        <div style="margin: 20px 0;">
+            <input type="file" id="datasetUpload" accept=".csv,.json">
+            <input type="text" id="datasetName" placeholder="Dataset Name" style="padding: 8px; background: #1a1a3a; border: 1px solid #333; color: white; border-radius: 4px; margin-right: 10px;">
+            <button class="btn primary" onclick="document.getElementById('datasetUpload').click()">Select File</button>
+            <button class="btn" style="background:#2ed573; color:#000;" id="uploadBtn" onclick="uploadDataset()">Upload Dataset</button>
+            <span id="uploadStatus" style="margin-left: 10px; color: #00d4ff;"></span>
+        </div>
+
+        <div id="datasetsList"></div>
+        <div id="datasetView" style="display: none; margin-top: 30px;">
+            <h2 id="viewTitle" style="color: #00d4ff; margin-bottom: 10px;"></h2>
+            <input type="text" id="searchInput" placeholder="Search dataset..." style="padding: 8px; background: #1a1a3a; border: 1px solid #333; color: white; border-radius: 4px; width: 300px; margin-bottom: 15px;">
+            <button class="btn primary" onclick="searchDataset()">Search</button>
+
+            <div style="overflow-x: auto;">
+                <table id="dataTable">
+                    <thead><tr id="dataHead"></tr></thead>
+                    <tbody id="dataBody"></tbody>
+                </table>
+            </div>
+            <div class="pagination">
+                <button class="btn" onclick="changePage(-1)">Previous</button>
+                <span id="pageInfo">Page 1</span>
+                <button class="btn" onclick="changePage(1)">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/sidebar.js"></script>
+    <script>
+        let currentDataset = null;
+        let currentPage = 1;
+
+        document.getElementById('datasetUpload').addEventListener('change', function() {
+            if(this.files.length > 0) {
+                document.getElementById('uploadStatus').textContent = 'Selected: ' + this.files[0].name;
+                if(!document.getElementById('datasetName').value) {
+                    document.getElementById('datasetName').value = this.files[0].name.split('.')[0];
+                }
+            }
+        });
+
+        async function uploadDataset() {
+            const fileInput = document.getElementById('datasetUpload');
+            const nameInput = document.getElementById('datasetName').value;
+            if(fileInput.files.length === 0 || !nameInput) {
+                alert("Select a file and provide a name.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('name', nameInput);
+
+            document.getElementById('uploadStatus').textContent = 'Uploading...';
+            try {
+                const response = await fetch('/api/datasets/upload', { method: 'POST', body: formData });
+                const data = await response.json();
+                if(data.success) {
+                    document.getElementById('uploadStatus').textContent = 'Uploaded!';
+                    loadDatasets();
+                } else {
+                    document.getElementById('uploadStatus').textContent = 'Error: ' + data.error;
+                }
+            } catch(e) {
+                document.getElementById('uploadStatus').textContent = 'Upload failed: ' + e;
+            }
+        }
+
+        async function loadDatasets() {
+            try {
+                const res = await fetch('/api/datasets');
+                const data = await res.json();
+                const list = document.getElementById('datasetsList');
+                list.innerHTML = '';
+
+                data.datasets.forEach(ds => {
+                    list.innerHTML += `
+                        <div class="dataset-card">
+                            <div class="dataset-title">${ds.name}</div>
+                            <div class="dataset-meta">Records: ${ds.count} | File: ${ds.filename}</div>
+                            <button class="btn primary" onclick="viewDataset('${ds.id}')">View Data</button>
+                        </div>
+                    `;
+                });
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        async function viewDataset(id) {
+            currentDataset = id;
+            currentPage = 1;
+            document.getElementById('searchInput').value = '';
+            document.getElementById('datasetView').style.display = 'block';
+            await loadData();
+        }
+
+        async function loadData() {
+            if(!currentDataset) return;
+            const query = document.getElementById('searchInput').value;
+            try {
+                const res = await fetch(`/api/datasets/${currentDataset}/query?page=${currentPage}&q=${encodeURIComponent(query)}`);
+                const data = await res.json();
+
+                document.getElementById('viewTitle').textContent = `Dataset: ${data.name}`;
+                document.getElementById('pageInfo').textContent = `Page ${currentPage} (Total: ${data.total})`;
+
+                const head = document.getElementById('dataHead');
+                const body = document.getElementById('dataBody');
+                head.innerHTML = '';
+                body.innerHTML = '';
+
+                if(data.results.length > 0) {
+                    const columns = Object.keys(data.results[0]);
+                    columns.forEach(col => head.innerHTML += `<th>${col}</th>`);
+
+                    data.results.forEach(row => {
+                        let tr = '<tr>';
+                        columns.forEach(col => tr += `<td>${row[col] !== null ? row[col] : ''}</td>`);
+                        tr += '</tr>';
+                        body.innerHTML += tr;
+                    });
+                } else {
+                    body.innerHTML = '<tr><td colspan="100%">No data found</td></tr>';
+                }
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        function searchDataset() {
+            currentPage = 1;
+            loadData();
+        }
+
+        function changePage(delta) {
+            if(currentPage + delta > 0) {
+                currentPage += delta;
+                loadData();
+            }
+        }
+
+        loadDatasets();
+    </script>
+</body>
+</html>
